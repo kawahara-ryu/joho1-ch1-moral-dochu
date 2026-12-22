@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>モラル道中記 〜たこ焼き小僧の知財と善行審判〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="md-hud">
+        <div class="md-stat"><span>徳点 (MORAL)</span><strong id="hud-karma">50</strong></div>
+        <div class="md-stat"><span>判定界</span><strong id="hud-realm">人間界</strong></div>
+        <div class="md-stat"><span>関所</span><strong id="hud-gates">0/3</strong></div>
+        <div class="md-tools">
+            <button type="button" class="md-btn" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-audio" class="md-btn" onclick="toggleAudio()">🔇 OFF</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="screen-title" class="screen active">
+            <div class="md-box">
+                <div class="md-sub">情報I・第1章 // COPYRIGHT, PRIVACY &amp; KARMA JUDGMENT</div>
+                <h1>モラル道中記 〜たこ焼き小僧の知財と善行審判〜</h1>
+                <div class="hero-banner-wrap"><img src="./hero_banner.jpg" alt="モラル道中記 看板イラスト" class="hero-banner-img"></div>
+                <p class="md-lead">上部の大型「情報モラル徳点メーター」を見つめながら、著作権・個人情報・引用の3関所を裁け！徳点次第で3つの結末へ分岐！</p>
+                <div class="md-mutter"><strong>たこ焼き小僧：</strong>「ソースまみれで地獄と天国の分かれ道タコ…保護期間70年経過と目的外利用禁止だけは絶対間違えないタコ…」</div>
+                <div class="md-actions">
+                    <button type="button" id="btn-start" class="md-btn primary md-pulse" onclick="startApp()">▶ 審判の旅へ出発！</button>
+                    <button type="button" class="md-btn" onclick="toraModal.open()">📘 虎の巻（図解）</button>
+                    <button type="button" class="md-btn" onclick="startAtStage(4)">📝 共通テスト演習(6問)</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-play" class="screen">
+            <!-- 上半分大型計器メーターHUD（常設） -->
+            <div class="karma-meter-panel">
+                <div class="km-head">
+                    <span>🔥 反省地獄 (0〜39)</span>
+                    <strong id="km-label">現在：人間界（徳点 50）</strong>
+                    <span>🌈 天国界 (80〜100)</span>
+                </div>
+                <div class="km-track"><div class="km-fill" id="km-fill" style="width:50%;"></div></div>
+            </div>
+
+            <nav class="st-tabs" aria-label="関所タブ">
+                <button type="button" class="st-tab active" data-st="1" onclick="switchStage(1)">1. 3関所審判</button>
+                <button type="button" class="st-tab" data-st="2" onclick="switchStage(2)">2. 産業財産権＆CC</button>
+                <button type="button" class="st-tab" data-st="3" onclick="switchStage(3)">3. 3分岐エンディング</button>
+                <button type="button" class="st-tab" data-st="4" onclick="switchStage(4)">4. 共テ演習(6問)</button>
+            </nav>
+
+            <!-- S1: 知財・個人情報 3関所 -->
+            <div id="stage-1" class="stage-pane active">
+                <div class="md-box">
+                    <div class="stage-head">
+                        <h2>⛩ S1：知財＆個人情報の3関所審判（2025追試験＆プレ模試型）</h2>
+                        <span class="st-badge" id="badge-s1">審判 0/3</span>
+                    </div>
+                    <div id="s1-gates" class="gate-list"></div>
+                    <div class="md-mutter mini" id="s1-msg">正しい法的判断で徳点を上げて天国界を目指そうタコ！</div>
+                    <div class="stage-footer">
+                        <button type="button" class="md-btn primary" onclick="switchStage(2)">次へ：S2 産業財産権＆CC ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S2: 産業財産権4種 & CC -->
+            <div id="stage-2" class="stage-pane">
+                <div class="md-box">
+                    <div class="stage-head">
+                        <h2>📜 S2：産業財産権4種 ＆ CCライセンス審判</h2>
+                        <span class="st-badge" id="badge-s2">未クリア</span>
+                    </div>
+                    <div class="ip-tbl-wrap">
+                        <table class="md-tbl">
+                            <thead><tr><th>権利名</th><th>保護対象</th><th>期間</th><th>審査</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>特許権</strong></td><td>高度な発明</td><td>出願から20年</td><td>あり</td></tr>
+                                <tr><td><strong>実用新案権</strong></td><td>物品の考案</td><td>出願から10年</td><td>なし</td></tr>
+                                <tr><td><strong>意匠権</strong></td><td>デザイン</td><td>出願から25年</td><td>あり</td></tr>
+                                <tr><td><strong>商標権</strong></td><td>ロゴ・名称</td><td>10年(更新可)</td><td>あり</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="s2-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="md-btn" onclick="switchStage(1)">◀ S1</button>
+                        <button type="button" class="md-btn primary" onclick="switchStage(3)">次へ：S3 3分岐エンディング ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S3: 3分岐エンディング判定 -->
+            <div id="stage-3" class="stage-pane">
+                <div class="md-box">
+                    <div class="stage-head">
+                        <h2>⚖ S3：虚無審判官の3分岐エンディング判定</h2>
+                        <span class="st-badge" id="badge-s3">未審判</span>
+                    </div>
+                    <div class="judge-card" id="judge-result">
+                        <strong>ボタンを押して現在の徳点による行き先を判定しよう！</strong>
+                    </div>
+                    <div class="md-actions" style="margin:8px 0;">
+                        <button type="button" id="btn-judge-karma" class="md-btn primary" onclick="runJudgment()">⚖ 虚無審判を受ける！</button>
+                    </div>
+                    <div class="stage-footer">
+                        <button type="button" class="md-btn" onclick="switchStage(2)">◀ S2</button>
+                        <button type="button" class="md-btn primary" onclick="switchStage(4)">次へ：S4 共テ演習(6問) ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S4: 共通テスト実戦演習(6問) -->
+            <div id="stage-4" class="stage-pane">
+                <div class="md-box">
+                    <div class="stage-head">
+                        <h2>📝 S4：共通テスト実戦演習（全6問・図解＆絞込ガイド）</h2>
+                        <span class="st-badge" id="badge-s4">0 / 6 問</span>
+                    </div>
+                    <p class="md-lead">全6問すべて中立SVG図解付き・<code>💡 絞込ガイド</code>対応！</p>
+                    <div id="quiz-list"></div>
+                    <div class="md-actions" style="margin-top:12px;">
+                        <button type="button" id="btn-finish-game" class="md-btn primary" onclick="showClear()">🏆 審判結果＆あいことば</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-clear" class="screen">
+            <div class="md-box">
+                <h2>🏆 MORAL JUDGMENT CLEAR!!</h2>
+                <div class="hero-banner-wrap clear-banner"><img src="./hero_banner.jpg" alt="モラル道中記 クリア記念バナー" class="hero-banner-img"></div>
+                <div class="clear-stats">
+                    <div class="c-stat"><span>最終徳点</span><strong id="clear-karma">50</strong></div>
+                    <div class="c-stat"><span>行き先</span><strong id="clear-realm">人間界</strong></div>
+                    <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
+                </div>
+                <div class="md-mutter"><strong>たこ焼き小僧：</strong>「法律とモラルを守って無事生還タコ…紅しょうが添えて天国で14時間爆睡するタコ…」</div>
+                <div id="passcode-slot"></div>
+                <div class="md-actions" style="margin-top:12px;">
+                    <button type="button" class="md-btn primary" onclick="switchStage(4); showScreen('screen-play');">📝 演習を見直す</button>
+                    <button type="button" class="md-btn" onclick="restartApp()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>window.LEGO_ENHANCE_CFG = {"bgmTheme":"adventure","guides":{"stage-1":{"text":"3つの関所で「適法（OK）」か「違反（NG）」か裁いて、上部の徳点メーターを上げよう！","target":"#s1-gates"},"stage-2":{"text":"産業財産権の表を見比べて2つの確認問題に答えよう！","target":"#s2-checks"},"stage-3":{"text":"「⚖ 虚無審判を受ける！」を押して、今の徳点に応じたエンディング分岐を確認しよう！","target":"#btn-judge-karma"},"stage-4":{"text":"図解付き6問に挑戦！右下の「忍術公式 → © 知財CC」も便利だよ！","target":"#quiz-list"}}};</script>
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./lego-ninjutsu.js"></script>
+    <script src="./main.js"></script>
+    <script src="./lego-review.js"></script>
+</body>
+</html>
