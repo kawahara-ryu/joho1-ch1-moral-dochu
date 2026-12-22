@@ -5,11 +5,14 @@ const sound = new LegoSoundEngine();
 let karma = 50;
 const clearedStages = { 1: false, 2: false, 3: false, 4: false };
 const s2Ok = { 1: false, 2: false };
+const ccState = { BY: true, NC: true, ND: false, SA: true };
 
 const GATES = [
-    { q: '関所1：バッハ(1750年没)の曲を自分で弾いて動画投稿した', ans: 'ok', exp: '死後70年を大きく経過しており著作権の保護期間終了！適法タコ！', done: false },
-    { q: '関所2：抽選用アンケート住所を別サービスのDMに無断流用した', ans: 'ng', exp: '個人情報保護法の「目的外利用の禁止」違反！NGタコ！', done: false },
-    { q: '関所3：レポートで出典明記・カギ括弧・主従関係を守り引用した', ans: 'ok', exp: '適法な引用の要件を満たしておりOKタコ！', done: false },
+    { q: '関所1：バッハ(1750年没)の曲を自分で弾いて動画投稿した', badge: '死後70年', ans: 'ok', exp: '死後70年を大きく経過しており著作権の保護期間終了！適法タコ！', done: false, wrong: false },
+    { q: '関所2：抽選用アンケート住所を別サービスのDMに無断流用した', badge: '目的外利用禁止', ans: 'ng', exp: '個人情報保護法の「目的外利用の禁止」違反！NGタコ！', done: false, wrong: false },
+    { q: '関所3：レポートで出典明記・カギ括弧・主従関係を守り引用した', badge: '引用4要件', ans: 'ok', exp: '適法な引用の要件を満たしておりOKタコ！', done: false, wrong: false },
+    { q: '関所4：既存アニメキャラに酷似したAI生成画像をグッズ販売した', badge: '類似性・依拠性', ans: 'ng', exp: 'AI生成でも既存作品に似せて依存すれば著作権侵害の恐れ！NGタコ！', done: false, wrong: false },
+    { q: '関所5：通行人の顔がはっきり映る動画を本人同意なくSNS公開した', badge: '肖像権', ans: 'ng', exp: '個人が特定できる顔を無断公開すると肖像権侵害！ぼかし必須タコ！', done: false, wrong: false },
 ];
 
 function getRealm() { return karma >= 80 ? '🌈 天国界' : karma >= 40 ? '🌍 人間界' : '🔥 反省地獄'; }
@@ -31,7 +34,7 @@ function updateHud() {
     document.getElementById('hud-karma') && (document.getElementById('hud-karma').textContent = String(karma));
     document.getElementById('hud-realm') && (document.getElementById('hud-realm').textContent = realm);
     const doneCnt = GATES.filter(g => g.done).length;
-    document.getElementById('hud-gates') && (document.getElementById('hud-gates').textContent = `${doneCnt}/3`);
+    document.getElementById('hud-gates') && (document.getElementById('hud-gates').textContent = `${doneCnt}/${GATES.length}`);
     document.getElementById('km-label') && (document.getElementById('km-label').textContent = `現在：${realm}（徳点 ${karma}）`);
     document.getElementById('km-fill') && (document.getElementById('km-fill').style.width = `${Math.max(0, Math.min(100, karma))}%`);
     document.getElementById('clear-karma') && (document.getElementById('clear-karma').textContent = String(karma));
@@ -42,7 +45,7 @@ function updateHud() {
 function renderGates() {
     const wrap = document.getElementById('s1-gates'); if (!wrap) return;
     wrap.innerHTML = GATES.map((g, i) => `<div class="gate-card ${g.done ? 'ok' : ''}">
-        <strong>${g.q}</strong>
+        <div class="gate-top"><strong>${g.q}</strong><span class="law-badge">${g.badge}</span></div>
         ${g.done ? `<div style="margin-top:6px;color:#A7F3D0;font-size:0.78rem;">✓ ${g.exp}</div>` : `
         <div class="opts-row">
             <button type="button" class="opt-btn" onclick="judgeGate(${i},'ok',this)">○ 適法(OK)</button>
@@ -54,41 +57,80 @@ function renderGates() {
 function judgeGate(i, pick, btn) {
     const g = GATES[i]; if (!g || g.done) return;
     if (pick === g.ans) {
-        g.done = true; karma = Math.min(100, karma + 15);
+        g.done = true; karma = Math.min(100, karma + 10);
         sound.playSuccess();
-        document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `✨ 正解！徳点+15！${g.exp}`);
+        document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `✨ 正解！徳点+10！${g.exp}`);
     } else {
-        karma = Math.max(0, karma - 15);
+        g.wrong = true; karma = Math.max(0, karma - 10);
         sound.playAlert(); btn.classList.add('wrong');
-        document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `❌ 不正解！徳点-15…${g.exp}`);
+        document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `❌ 不正解！徳点-10…${g.exp}`);
     }
     const doneCnt = GATES.filter(x => x.done).length;
     const b1 = document.getElementById('badge-s1');
-    if (b1) { b1.textContent = `審判 ${doneCnt}/3`; if (doneCnt === 3) { b1.classList.add('ok'); clearedStages[1] = true; } }
+    if (b1) { b1.textContent = `審判 ${doneCnt}/${GATES.length}`; if (doneCnt === GATES.length) { b1.classList.add('ok'); clearedStages[1] = true; } }
     renderGates(); updateHud();
 }
 
+function toggleCc(k) {
+    if (k === 'BY') return; // 基本必須として切替例も許可したい場合は下に変更可
+    ccState[k] = !ccState[k];
+    sound.playClick();
+    renderCcSim();
+}
+function renderCcSim() {
+    const el = document.getElementById('s2-cc-sim'); if (!el) return;
+    const code = 'CC ' + ['BY', 'NC', 'ND', 'SA'].filter(k => ccState[k]).join('-');
+    const checks = [
+        { act: 'クレジット表記なしで使用', ok: !ccState.BY, reason: ccState.BY ? 'BYがあるため作者表示必須！' : 'BYなしなら表示不要' },
+        { act: '文化祭ポスター（非営利）', ok: true, reason: '非営利利用は基本OK！' },
+        { act: '色味加工・トリミング（改変）', ok: !ccState.ND, reason: ccState.ND ? 'ND（改変禁止）がONのためNG！' : 'NDがないため加工OK！' + (ccState.SA ? '（公開時は同条件SA継承）' : '') },
+        { act: 'グッズ化して営利販売', ok: !ccState.NC, reason: ccState.NC ? 'NC（非営利）がONのため営利NG！' : 'NCなしのため営利利用OK！' }
+    ];
+    el.innerHTML = `<div class="lab-mini-title">🧪 CCライセンス実験室：<code>${code}</code></div>
+        <div class="lab-pills">
+            <button type="button" class="lab-pill on" title="表示（基本条件）">BY 表示(固定)</button>
+            <button type="button" class="lab-pill ${ccState.NC ? 'on' : ''}" onclick="toggleCc('NC')">NC 非営利: ${ccState.NC ? 'ON' : 'OFF'}</button>
+            <button type="button" class="lab-pill ${ccState.ND ? 'on' : ''}" onclick="toggleCc('ND')">ND 改変禁止: ${ccState.ND ? 'ON' : 'OFF'}</button>
+            <button type="button" class="lab-pill ${ccState.SA ? 'on' : ''}" onclick="toggleCc('SA')">SA 継承: ${ccState.SA ? 'ON' : 'OFF'}</button>
+        </div>
+        <div class="cc-grid">${checks.map(c => `<div class="cc-item ${c.ok ? 'ok' : 'ng'}"><strong>${c.ok ? '⭕ OK' : '❌ NG'}｜${c.act}</strong><span>${c.reason}</span></div>`).join('')}</div>`;
+}
+
 function renderS2() {
+    renderCcSim();
     const w = document.getElementById('s2-checks'); if (!w) return;
     w.innerHTML = `
-        <div class="chk-card ${s2Ok[1] ? 'ok' : ''}"><strong>問1：</strong>無審査で出願から10年保護される産業財産権は？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(1,true,this)">実用新案権</button><button type="button" class="opt-btn" onclick="chkS2(1,false,this)">特許権</button></div></div>
-        <div class="chk-card ${s2Ok[2] ? 'ok' : ''}"><strong>問2：</strong>CCライセンスの「NC」が意味する条件は？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(2,true,this)">非営利</button><button type="button" class="opt-btn" onclick="chkS2(2,false,this)">改変禁止</button></div></div>`;
+        <div class="chk-card ${s2Ok[1] ? 'ok' : ''}" id="chk-s2-1"><strong>問1：</strong>無審査で出願から10年保護される産業財産権は？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(1,true,this)">実用新案権</button><button type="button" class="opt-btn" onclick="chkS2(1,false,this)">特許権</button></div>
+            <div class="chk-fb" id="chk-s2-fb-1"></div></div>
+        <div class="chk-card ${s2Ok[2] ? 'ok' : ''}" id="chk-s2-2"><strong>問2：</strong>CCライセンスの「NC」が意味する条件は？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(2,true,this)">非営利</button><button type="button" class="opt-btn" onclick="chkS2(2,false,this)">改変禁止</button></div>
+            <div class="chk-fb" id="chk-s2-fb-2"></div></div>`;
 }
 function chkS2(id, ok, btn) {
+    const card = document.getElementById(`chk-s2-${id}`);
+    card?.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
     btn.classList.add(ok ? 'correct' : 'wrong');
-    if (ok) { sound.playSuccess(); s2Ok[id] = true; if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    const fb = document.getElementById(`chk-s2-fb-${id}`);
+    const msgs = {
+        1: ok ? '⭕ 正解！実用新案権は審査なしでスピーディに登録でき、期間は出願から10年だよ！' : '❌ 惜しい！特許権は厳しい審査があり期間は出願から20年だよ。',
+        2: ok ? '⭕ 正解！NCは NonCommercial（非営利のみ）。上の実験室でもON/OFFで確かめてみてね！' : '❌ 惜しい！改変禁止は ND（NoDerivatives）だよ。NCは非営利！'
+    };
+    if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
+    if (ok) { sound.playSuccess(); s2Ok[id] = true; card?.classList.add('ok'); if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
 function runJudgment() {
     const box = document.getElementById('judge-result');
-    const realm = getRealm();
+    const missList = GATES.filter(g => !g.done || g.wrong).map(g => `<span class="law-badge">${g.badge}</span>`).join(' ');
     if (box) {
-        if (karma >= 80) box.innerHTML = `<strong style="color:#38BDF8;font-size:1.2rem;">🌈 天国界行き（徳点 ${karma}）！</strong><br>知財も個人情報も完璧に守った聖人たこ焼きタコ！`;
-        else if (karma >= 40) box.innerHTML = `<strong style="color:#FACC15;font-size:1.2rem;">🌍 人間界ステイ（徳点 ${karma}）</strong><br>あと少し善行を積めば天国界！S1の関所を見直そうタコ！`;
-        else box.innerHTML = `<strong style="color:#FB7185;font-size:1.2rem;">🔥 反省地獄（徳点 ${karma}）</strong><br>コンプライアンス再研修タコ！虎の巻で復習だタコ！`;
+        let head = '';
+        if (karma >= 80) head = `<strong style="color:#38BDF8;font-size:1.2rem;">🌈 天国界行き（徳点 ${karma}）！</strong><br>知財も個人情報も完璧に守った聖人たこ焼きタコ！`;
+        else if (karma >= 40) head = `<strong style="color:#FACC15;font-size:1.2rem;">🌍 人間界ステイ（徳点 ${karma}）</strong><br>あと少し善行を積めば天国界！5関所を見直そうタコ！`;
+        else head = `<strong style="color:#FB7185;font-size:1.2rem;">🔥 反省地獄（徳点 ${karma}）</strong><br>コンプライアンス再研修タコ！虎の巻で復習だタコ！`;
+        const diag = missList ? `<div class="judge-diag">要注意ポイント：${missList} <button type="button" class="lab-act-btn" onclick="switchStage(1)">⛩ 関所を見直す</button></div>` : `<div class="judge-diag ok">全5関所ノーミス達成！完璧タコ！</div>`;
+        box.innerHTML = head + diag;
     }
     clearedStages[3] = true;
     const b3 = document.getElementById('badge-s3');
@@ -97,11 +139,11 @@ function runJudgment() {
 }
 
 const toraModal = LegoUI.createToraModal({
-    modalId: 'modal-tora', title: '📘 虎の巻：著作権・個人情報・CC', soundEngine: sound,
+    modalId: 'modal-tora', title: '📘 虎の巻：著作権・産業財産権・CC', soundEngine: sound,
     tabs: [
-        { label: '1. 著作権', html: '<p><strong>無方式主義</strong>（届出不要）・保護期間は原則<strong>死後70年</strong>。引用は「主従関係・出典明記・カギ括弧区別・必然性」を守る！</p>' },
-        { label: '2. 個人情報', html: '<p>利用目的を明示し、原則として<strong>目的外利用は禁止</strong>！本人の同意なく第三者提供もしない。</p>' },
-        { label: '3. CC記号', html: '<p><code>BY</code>=表示 / <code>NC</code>=非営利 / <code>ND</code>=改変禁止 / <code>SA</code>=継承。</p>' },
+        { label: '1. 著作権・引用', html: '<p><strong>無方式主義</strong>（届出不要）で創作と同時に発生。保護期間は原則<strong>著作者の死後70年</strong>。</p><table class="tora-tbl"><thead><tr><th>適法引用の4要件</th><th>内容</th></tr></thead><tbody><tr><td>主従関係</td><td>自分の文が「主」・引用が「従」</td></tr><tr><td>明確区分</td><td>カギ括弧等で範囲を明確に分ける</td></tr><tr><td>出典明記</td><td>著作者名・作品名・URL等を記載</td></tr><tr><td>無改変</td><td>勝手に書き換えない（同一性保持）</td></tr></tbody></table>' },
+        { label: '2. 産業財産権', html: '<table class="tora-tbl"><thead><tr><th>権利</th><th>対象</th><th>期間</th><th>審査</th></tr></thead><tbody><tr><td>特許権</td><td>発明</td><td>出願20年</td><td>あり</td></tr><tr><td>実用新案権</td><td>考案</td><td>出願10年</td><td>なし</td></tr><tr><td>意匠権</td><td>デザイン</td><td>出願25年</td><td>あり</td></tr><tr><td>商標権</td><td>ロゴ・名</td><td>10年(更新可)</td><td>あり</td></tr></tbody></table>' },
+        { label: '3. CC4記号', html: '<table class="tora-tbl"><thead><tr><th>記号</th><th>意味</th><th>注意点</th></tr></thead><tbody><tr><td><code>BY</code></td><td>表示</td><td>作者クレジットを必ず表示</td></tr><tr><td><code>NC</code></td><td>非営利</td><td>商用・営利販売はNG</td></tr><tr><td><code>ND</code></td><td>改変禁止</td><td>トリミングや加工公開NG</td></tr><tr><td><code>SA</code></td><td>継承</td><td>改変物も同じCC条件で公開</td></tr></tbody></table>' },
     ]
 });
 
@@ -110,7 +152,7 @@ const quizDataRaw = [
     {
         title: 'Q1. 著作権の保護期間（2025年追試験型）',
         text: '図のように、1750年に亡くなった作曲家の曲を自分で演奏し投稿する判断として正しいものはどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="31" fill="#FEF08A" font-size="11" font-family="Consolas" text-anchor="middle">1750年没 → 原則死後70年経過済</text></svg>',
+        svg: '<svg viewBox="0 0 400 76" width="100%" style="max-width:400px;"><line x1="28" y1="42" x2="372" y2="42" stroke="#94A3B8" stroke-width="2"/><rect x="34" y="28" width="144" height="28" rx="4" fill="#1E3A8A" stroke="#38BDF8"/><text x="106" y="46" fill="#BAE6FD" font-size="9.5" text-anchor="middle">保護期間（死後70年）</text><rect x="180" y="28" width="186" height="28" rx="4" fill="#064E3B" stroke="#34D399"/><text x="273" y="46" fill="#A7F3D0" font-size="9.5" text-anchor="middle">満了後（現在）</text><circle cx="34" cy="42" r="5" fill="#FACC15"/><text x="34" y="18" fill="#FEF08A" font-size="9" text-anchor="middle">1750年没</text><circle cx="179" cy="42" r="5" fill="#FACC15"/><text x="179" y="18" fill="#FEF08A" font-size="9" text-anchor="middle">1820年頃</text><text x="200" y="70" fill="#CBD5E1" font-size="9.5" text-anchor="middle">保護期間が満了した曲の自演投稿をどう判断する？</text></svg>',
         opts: ['作曲者の著作権は侵害しない', '常に懲役刑の対象になるよ', '作曲家の子孫へ毎日送金必須', '演奏動画は全て法律違反だ'],
         ans: 0, exp: '日本の著作権は原則「著作者の死後70年」で消滅します。1750年没の曲の作曲者の著作権は満了しています。',
         elimReasons: { '常に懲役刑の対象になるよ': '保護期間が満了した曲の自演は侵害にあたりません。', '作曲家の子孫へ毎日送金必須': '満了後はパブリックドメインであり送金不要です。', '演奏動画は全て法律違反だ': '権利満了作品や許諾済みの演奏動画は適法です。' }
@@ -118,7 +160,7 @@ const quizDataRaw = [
     {
         title: 'Q2. 個人情報の利用目的（2025プレ模試型）',
         text: '図のように「景品郵送のみ」と明示して集めた住所データを適切に扱う方法はどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="31" fill="#93C5FD" font-size="11" font-family="Consolas" text-anchor="middle">明示目的：当選者へ景品郵送のみ</text></svg>',
+        svg: '<svg viewBox="0 0 400 78" width="100%" style="max-width:400px;"><rect x="16" y="16" width="110" height="44" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/><text x="71" y="35" fill="#BAE6FD" font-size="9.5" font-weight="bold" text-anchor="middle">収集時の約束</text><text x="71" y="51" fill="#FEF08A" font-size="9" text-anchor="middle">景品郵送のみ</text><line x1="126" y1="38" x2="178" y2="38" stroke="#FACC15" stroke-width="2"/><rect x="178" y="16" width="100" height="44" rx="7" fill="#312E81" stroke="#A78BFA" stroke-width="2"/><text x="228" y="35" fill="#EDE9FE" font-size="9.5" text-anchor="middle">住所データ</text><text x="228" y="51" fill="#C4B5FD" font-size="9" text-anchor="middle">個人情報</text><line x1="278" y1="38" x2="314" y2="38" stroke="#FACC15" stroke-width="2"/><rect x="314" y="16" width="70" height="44" rx="7" fill="#1E293B" stroke="#FACC15" stroke-width="2"/><text x="349" y="42" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">利用先？</text></svg>',
         opts: ['別企業の広告を勝手に送る', '当選者への景品郵送のみ利用', '名簿をSNS上で全体に公開', '友人の名簿と自由に交換する'],
         ans: 1, exp: '個人情報保護法では、収集時に明示した利用目的の範囲外での利用（目的外利用）を原則禁止しています。',
         elimReasons: { '別企業の広告を勝手に送る': '本人同意のない第三者提供・目的外利用はNGです。', '名簿をSNS上で全体に公開': '重大な個人情報漏えい事故になります。', '友人の名簿と自由に交換する': '同意なく他者へ渡すことは許されません。' }
@@ -126,7 +168,7 @@ const quizDataRaw = [
     {
         title: 'Q3. 適法な「引用」の要件',
         text: '図のように自分のレポートで他人の文章を引用する際、必ず行うべきことはどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="31" fill="#A7F3D0" font-size="11" font-family="Consolas" text-anchor="middle">自文（主） ＋ 「他文」（従） ＋ 出典</text></svg>',
+        svg: '<svg viewBox="0 0 400 76" width="100%" style="max-width:400px;"><rect x="16" y="14" width="368" height="48" rx="8" fill="#0F172A" stroke="#34D399" stroke-width="2"/><rect x="28" y="24" width="180" height="28" rx="5" fill="#065F46"/><text x="118" y="42" fill="#ECFDF5" font-size="10" font-weight="bold" text-anchor="middle">自分の文章（主）</text><rect x="216" y="24" width="96" height="28" rx="5" fill="#1E3A8A" stroke="#FACC15" stroke-dasharray="4 2"/><text x="264" y="42" fill="#FEF08A" font-size="9.5" text-anchor="middle">「引用文」(従)</text><rect x="318" y="24" width="54" height="28" rx="5" fill="#581C87"/><text x="345" y="42" fill="#F5D0FE" font-size="9" text-anchor="middle">出典？</text></svg>',
         opts: ['出典を消して自分の文に見せる', 'カギ括弧等で区別し出典を明記', '本文より引用を10倍長くする', '元の文章を勝手に面白く改変す'],
         ans: 1, exp: '適法な引用では①自分の文が主・引用が従、②カギ括弧等で明確に区別、③出典を明記、④改変しないことが重要です。',
         elimReasons: { '出典を消して自分の文に見せる': '出典の非表示は盗用・著作権侵害にあたります。', '本文より引用を10倍長くする': '主従関係が逆転して引用と認められません。', '元の文章を勝手に面白く改変す': '同一性保持権を侵害する恐れがあります。' }
@@ -134,7 +176,7 @@ const quizDataRaw = [
     {
         title: 'Q4. 産業財産権の比較',
         text: '図の4つの産業財産権のうち、更新を繰り返して半永久的に権利を維持できるものはどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="31" fill="#FDBA74" font-size="11" font-family="Consolas" text-anchor="middle">特許 / 実用新案 / 意匠 / 商標</text></svg>',
+        svg: '<svg viewBox="0 0 400 84" width="100%" style="max-width:400px;"><rect x="14" y="12" width="86" height="58" rx="6" fill="#1E293B" stroke="#FDBA74"/><text x="57" y="34" fill="#FED7AA" font-size="10" font-weight="bold" text-anchor="middle">特許権</text><text x="57" y="54" fill="#CBD5E1" font-size="9" text-anchor="middle">出願20年</text><rect x="109" y="12" width="86" height="58" rx="6" fill="#1E293B" stroke="#38BDF8"/><text x="152" y="34" fill="#BAE6FD" font-size="10" font-weight="bold" text-anchor="middle">実用新案</text><text x="152" y="54" fill="#CBD5E1" font-size="9" text-anchor="middle">出願10年</text><rect x="204" y="12" width="86" height="58" rx="6" fill="#1E293B" stroke="#A78BFA"/><text x="247" y="34" fill="#DDD6FE" font-size="10" font-weight="bold" text-anchor="middle">意匠権</text><text x="247" y="54" fill="#CBD5E1" font-size="9" text-anchor="middle">出願25年</text><rect x="299" y="12" width="86" height="58" rx="6" fill="#1E293B" stroke="#34D399"/><text x="342" y="34" fill="#A7F3D0" font-size="10" font-weight="bold" text-anchor="middle">商標権</text><text x="342" y="54" fill="#CBD5E1" font-size="9" text-anchor="middle">更新？</text></svg>',
         opts: ['特許権（20年）', '実用新案（10年）', '意匠権（25年）', '商標権（更新可）'],
         ans: 3, exp: '商標権は10年ごとですが更新申請を繰り返すことで半永久的にブランド名やロゴを保護できます。',
         elimReasons: { '特許権（20年）': '原則出願から20年で満了し更新できません。', '実用新案（10年）': '出願から10年で満了し更新できません。', '意匠権（25年）': '出願から最長25年で満了し更新できません。' }
@@ -142,7 +184,7 @@ const quizDataRaw = [
     {
         title: 'Q5. クリエイティブ・コモンズ（CC）',
         text: '図の <code>BY-NC</code> 条件が付いた素材で、必ず守る必要がある組合せはどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="31" fill="#FEF08A" font-size="12" font-family="Consolas" text-anchor="middle">CC 条件：BY ＋ NC</text></svg>',
+        svg: '<svg viewBox="0 0 400 72" width="100%" style="max-width:400px;"><rect x="34" y="14" width="146" height="44" rx="10" fill="#1E3A8A" stroke="#FACC15" stroke-width="2"/><text x="107" y="34" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">CC : BY</text><text x="107" y="50" fill="#E0F2FE" font-size="9.5" text-anchor="middle">表示（クレジット）</text><text x="200" y="42" fill="#FACC15" font-size="16" font-weight="bold" text-anchor="middle">＋</text><rect x="220" y="14" width="146" height="44" rx="10" fill="#7C2D12" stroke="#FB923C" stroke-width="2"/><text x="293" y="34" fill="#FFEDD5" font-size="12" font-weight="bold" text-anchor="middle">NC</text><text x="293" y="50" fill="#FED7AA" font-size="9.5" text-anchor="middle">この条件の意味は？</text></svg>',
         opts: ['商用販売してもよい', '作者表示し非営利利用', '作者名を絶対に消すよ', '改変を完全に禁止する'],
         ans: 1, exp: 'BYは「著作者の表示」、NCは「非営利目的のみ」を表します（改変禁止はND、継承はSA）。',
         elimReasons: { '商用販売してもよい': 'NCが付いているため営利利用は不可です。', '作者名を絶対に消すよ': 'BYが付いているため作者名の表示が必須です。', '改変を完全に禁止する': '改変禁止を表す記号はNDでありNCではありません。' }
@@ -150,7 +192,7 @@ const quizDataRaw = [
     {
         title: 'Q6. 不正アクセス禁止法',
         text: '図のように他人のIDとパスワードを勝手に使ってログインする行為は何という法で禁止されるか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="31" fill="#FDA4AF" font-size="11" font-family="Consolas" text-anchor="middle">他人のID/PWを無断入力 → ログイン</text></svg>',
+        svg: '<svg viewBox="0 0 400 76" width="100%" style="max-width:400px;"><rect x="16" y="18" width="90" height="40" rx="7" fill="#7F1D1D" stroke="#FB7185" stroke-width="2"/><text x="61" y="42" fill="#FFE4E6" font-size="10" font-weight="bold" text-anchor="middle">第三者(無断)</text><line x1="106" y1="38" x2="174" y2="38" stroke="#FB7185" stroke-width="2.5"/><rect x="174" y="18" width="106" height="40" rx="7" fill="#1E293B" stroke="#FACC15" stroke-width="2"/><text x="227" y="35" fill="#FEF08A" font-size="9" text-anchor="middle">他人の ID / PW</text><text x="227" y="49" fill="#CBD5E1" font-size="9" text-anchor="middle">無断で入力！</text><line x1="280" y1="38" x2="314" y2="38" stroke="#FB7185" stroke-width="2.5"/><rect x="314" y="18" width="70" height="40" rx="7" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/><text x="349" y="42" fill="#7DD3FC" font-size="10" text-anchor="middle">ログイン</text></svg>',
         opts: ['不正アクセス禁止法', '著作権法（無方式）', '食品衛生管理基本法', '道路交通法の速度則'],
         ans: 0, exp: '他人の識別符号（ID/PW）を無断入力して侵入する行為や、それを助長する提供行為は不正アクセス禁止法で罰せられます。',
         elimReasons: { '著作権法（無方式）': '著作物を守る法律でありログイン侵入罪とは別です。', '食品衛生管理基本法': 'ネットワーク侵入を扱う法律ではありません。', '道路交通法の速度則': '情報セキュリティとは無関係な法律です。' }
@@ -189,13 +231,25 @@ function answerQuiz(qi, oi, btn) {
     btn.classList.add(oi === q.ans ? 'correct' : 'wrong');
     if (oi === q.ans) { sound.playSuccess(); karma = Math.min(100, karma + 5); } else sound.playAlert();
     const expEl = document.getElementById(`qexp-${qi}`);
-    if (expEl) { expEl.innerHTML = `${oi === q.ans ? '✅ <strong>正解タコ！</strong>' : '❌ <strong>不正解タコ！</strong>'} ${q.exp}`; expEl.classList.add('show'); }
+    if (expEl) {
+        const rows = q.opts.map((o) => {
+            const isOk = o === q.opts[q.ans];
+            const reason = isOk ? q.exp : ((q.elimReasons && q.elimReasons[o]) || '条件と合わないため除外できます。');
+            return `<div class="anat-row ${isOk ? 'ok' : 'ng'}"><strong>${isOk ? '⭕ 正解' : '❌ ×'}「${o}」</strong><span>${reason}</span></div>`;
+        }).join('');
+        expEl.innerHTML = `${oi === q.ans ? '✅ <strong>正解タコ！</strong>' : '❌ <strong>不正解タコ！</strong>'} ${q.exp}<div class="anat-wrap"><button type="button" class="btn-anat-all" onclick="toggleAnat(${qi})">📋 全4選択肢の○×解剖を見る</button><div class="anat-all-box" id="qanat-${qi}">${rows}</div></div>`;
+        expEl.classList.add('show');
+    }
     const answered = Object.keys(quizAnswers).length;
     const correct = Object.keys(quizAnswers).filter(k => quizAnswers[k] === quizData[k].ans).length;
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
     updateHud();
+}
+function toggleAnat(qi) {
+    document.getElementById(`qanat-${qi}`)?.classList.toggle('show');
+    sound.playClick();
 }
 function showClear() {
     sound.playFanfare(); showScreen('screen-clear');
