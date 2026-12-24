@@ -6,6 +6,7 @@
     <title>モラル道中記 〜たこ焼き小僧の知財と善行審判〜</title>
     <link rel="stylesheet" href="./lego-base.css">
     <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./lego-deep-learn.css">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -61,6 +62,7 @@
                         <span class="st-badge" id="badge-s1">審判 0/5</span>
                     </div>
                     <div id="s1-gates" class="gate-list"></div>
+                    <div class="mini-lab-card" id="s1-sns-sim" style="margin-top:10px;"></div>
                     <div class="md-mutter mini" id="s1-msg">正しい法的判断で徳点を上げて天国界を目指そうタコ！</div>
                     <div class="stage-footer">
                         <button type="button" class="md-btn primary" onclick="switchStage(2)">次へ：S2 産業財産権＆CC ▶</button>
@@ -105,6 +107,7 @@
                     <div class="judge-card" id="judge-result">
                         <strong>ボタンを押して現在の徳点による行き先を判定しよう！</strong>
                     </div>
+                    <div class="mini-lab-card" id="s3-cite-fix" style="margin:10px 0;"></div>
                     <div class="md-actions" style="margin:8px 0;">
                         <button type="button" id="btn-judge-karma" class="md-btn primary" onclick="runJudgment()">⚖ 虚無審判を受ける！</button>
                     </div>
@@ -156,6 +159,7 @@
     <script src="./lego-pixel-world.js"></script>
     <script src="./lego-calc.js"></script>
     <script src="./lego-ninjutsu.js"></script>
+    <script src="./lego-deep-learn.js"></script>
     <script src="./main.js"></script>
     <script src="./lego-review.js"></script>
 </body>

@@ -119,3 +119,10 @@ h2 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.25rem); color: var(--gold); }
 .anat-row.ok { background: rgba(16, 185, 129, 0.15); border-left: 3px solid #34D399; color: #ECFDF5; }
 .anat-row.ng { background: rgba(244, 63, 94, 0.13); border-left: 3px solid #FB7185; color: #FFE4E6; }
 @media (max-width: 560px) { .cc-grid { grid-template-columns: minmax(0, 1fr); } }
+/* === v3.0 個別神ギミック === */
+.sns-meter { height: 12px; background: #020617; border: 1px solid #334155; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+.sns-fill { height: 100%; transition: width 0.25s ease; }
+.sns-preview { font-size: 0.74rem; color: #E2E8F0; background: rgba(2, 6, 23, 0.6); border: 1px dashed #475569; border-radius: 8px; padding: 7px 9px; margin-bottom: 6px; line-height: 1.5; }
+.cite-items { display: flex; flex-direction: column; gap: 6px; }
+.cite-btn { text-align: left; border: 1.5px solid #FB7185; background: rgba(127, 29, 29, 0.3); color: #FFE4E6; border-radius: 8px; padding: 7px 10px; font-size: 0.75rem; font-weight: 800; cursor: pointer; font-family: inherit; }
+.cite-btn.fixed { border-color: #34D399; background: rgba(6, 78, 59, 0.45); color: #A7F3D0; }

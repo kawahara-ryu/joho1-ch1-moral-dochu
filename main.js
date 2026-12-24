@@ -6,6 +6,8 @@ let karma = 50;
 const clearedStages = { 1: false, 2: false, 3: false, 4: false };
 const s2Ok = { 1: false, 2: false };
 const ccState = { BY: true, NC: true, ND: false, SA: true };
+const snsFixes = { blur: false, bgm: false, cite: false };
+const citeFixes = { ratio: false, src: false, mod: false };
 
 const GATES = [
     { q: '関所1：バッハ(1750年没)の曲を自分で弾いて動画投稿した', badge: '死後70年', ans: 'ok', exp: '死後70年を大きく経過しており著作権の保護期間終了！適法タコ！', done: false, wrong: false },
@@ -67,14 +69,54 @@ function judgeGate(i, pick, btn) {
     }
     const doneCnt = GATES.filter(x => x.done).length;
     const b1 = document.getElementById('badge-s1');
-    if (b1) { b1.textContent = `審判 ${doneCnt}/${GATES.length}`; if (doneCnt === GATES.length) { b1.classList.add('ok'); clearedStages[1] = true; } }
+    if (b1) { b1.textContent = `審判 ${doneCnt}/${GATES.length}`; if (doneCnt === GATES.length) { b1.classList.add('ok'); clearedStages[1] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 0); } }
     renderGates(); updateHud();
+}
+
+function toggleSnsFix(k) {
+    snsFixes[k] = !snsFixes[k];
+    sound.playClick();
+    if (snsFixes.blur && snsFixes.bgm && snsFixes.cite && window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 1);
+    renderSnsSim();
+}
+function renderSnsSim() {
+    const el = document.getElementById('s1-sns-sim'); if (!el) return;
+    const fixedCnt = ['blur', 'bgm', 'cite'].filter(k => snsFixes[k]).length;
+    const risk = Math.max(0, 100 - Math.round((fixedCnt / 3) * 100));
+    const col = risk === 0 ? '#34D399' : (risk < 50 ? '#FACC15' : '#FB7185');
+    el.innerHTML = `<div class="lab-mini-title">📱 SNS投稿・炎上リスク添削ラボ（危険度 ${risk}% ${risk === 0 ? '✨ 安全投稿OK!' : '🔥'}）</div>
+        <div class="sns-meter"><div class="sns-fill" style="width:${risk}%;background:${col};"></div></div>
+        <div class="sns-preview">文化祭PR動画：${snsFixes.blur ? '✓ 観客の顔ぼかし済' : '⚠️ 通行人の顔がクッキリ'} ／ ${snsFixes.bgm ? '✓ フリーBGM使用' : '⚠️ 流行曲無断使用'} ／ ${snsFixes.cite ? '✓ 参考統計の出典明記' : '⚠️ 他サイトの図を出典なし掲載'}</div>
+        <div class="lab-pills">
+            <button type="button" class="lab-pill ${snsFixes.blur ? 'on' : ''}" onclick="toggleSnsFix('blur')">${snsFixes.blur ? '✓' : '☐'} 通行人ぼかしON</button>
+            <button type="button" class="lab-pill ${snsFixes.bgm ? 'on' : ''}" onclick="toggleSnsFix('bgm')">${snsFixes.bgm ? '✓' : '☐'} フリーBGMへ変更</button>
+            <button type="button" class="lab-pill ${snsFixes.cite ? 'on' : ''}" onclick="toggleSnsFix('cite')">${snsFixes.cite ? '✓' : '☐'} 出典リンク明記</button>
+        </div>`;
+}
+
+function toggleCiteFix(k) {
+    citeFixes[k] = true;
+    sound.playSuccess();
+    if (citeFixes.ratio && citeFixes.src && citeFixes.mod && window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 1);
+    renderCiteFix();
+}
+function renderCiteFix() {
+    const el = document.getElementById('s3-cite-fix'); if (!el) return;
+    const okCnt = ['ratio', 'src', 'mod'].filter(k => citeFixes[k]).length;
+    el.innerHTML = `<div class="lab-mini-title">🖊️ ダメ引用レポート 赤ペン間違い探し（${okCnt}/3 修正済${okCnt === 3 ? ' ✓ 適法引用スタンプ獲得！' : ''}）</div>
+        <div class="lab-note" style="margin-bottom:6px;">下の3つの違反箇所をタップして赤ペンで直そう！</div>
+        <div class="cite-items">
+            <button type="button" class="cite-btn ${citeFixes.ratio ? 'fixed' : ''}" onclick="toggleCiteFix('ratio')">${citeFixes.ratio ? '✓ 修正済：自文を主、引用を短く従にした！' : '① 【主従逆転】自文1行＋引用50行 → タップで修正'}</button>
+            <button type="button" class="cite-btn ${citeFixes.src ? 'fixed' : ''}" onclick="toggleCiteFix('src')">${citeFixes.src ? '✓ 修正済：著者名・書名・URLを明記した！' : '② 【出典なし】「誰かの本より」 → タップで修正'}</button>
+            <button type="button" class="cite-btn ${citeFixes.mod ? 'fixed' : ''}" onclick="toggleCiteFix('mod')">${citeFixes.mod ? '✓ 修正済：原文をそのままカギ括弧で引用！' : '③ 【無断改変】語尾を面白く書き換え → タップで修正'}</button>
+        </div>`;
 }
 
 function toggleCc(k) {
     if (k === 'BY') return; // 基本必須として切替例も許可したい場合は下に変更可
     ccState[k] = !ccState[k];
     sound.playClick();
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 0);
     renderCcSim();
 }
 function renderCcSim() {
@@ -117,7 +159,7 @@ function chkS2(id, ok, btn) {
         2: ok ? '⭕ 正解！NCは NonCommercial（非営利のみ）。上の実験室でもON/OFFで確かめてみてね！' : '❌ 惜しい！改変禁止は ND（NoDerivatives）だよ。NCは非営利！'
     };
     if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
-    if (ok) { sound.playSuccess(); s2Ok[id] = true; card?.classList.add('ok'); if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    if (ok) { sound.playSuccess(); s2Ok[id] = true; card?.classList.add('ok'); if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 1); const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
@@ -133,6 +175,7 @@ function runJudgment() {
         box.innerHTML = head + diag;
     }
     clearedStages[3] = true;
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 0);
     const b3 = document.getElementById('badge-s3');
     if (b3) { b3.textContent = '審判済 ✓'; b3.classList.add('ok'); }
     sound.playSuccess(); updateHud();
@@ -245,6 +288,7 @@ function answerQuiz(qi, oi, btn) {
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
+    if (window.LegoDeepLearn) LegoDeepLearn.onAnswer(qi, oi === q.ans);
     updateHud();
 }
 function toggleAnat(qi) {
@@ -262,4 +306,60 @@ function showClear() {
     });
 }
 
-prepareQuiz(); renderQuiz(); renderGates(); renderS2(); updateHud();
+prepareQuiz(); renderQuiz(); renderGates(); renderSnsSim(); renderS2(); renderCiteFix(); updateHud();
+if (window.LegoDeepLearn) {
+    LegoDeepLearn.init({
+        charName: 'たこ焼き小僧',
+        sound,
+        stageTodos: {
+            1: ['5関所を審判', '炎上リスクを0%にする'],
+            2: ['CC実験室を操作', '確認2問を正解'],
+            3: ['虚無審判を受ける', 'ダメ引用3箇所を修正']
+        },
+        hintsByTitle: {
+            'Q1. 著作権の保護期間（2025年追試験型）': '亡くなってから何年で保護期間が終了するか年表で見よう！',
+            'Q2. 個人情報の利用目的（2025プレ模試型）': '集めるときに約束した目的「景品郵送のみ」を守れる選択肢はどれ？',
+            'Q3. 適法な「引用」の要件': '主従関係・明確区分（カギ括弧）・出典明記の3点セットを探そう！',
+            'Q4. 産業財産権の比較': 'お店の名前やブランドロゴを守る権利だけ「更新」できるよ！',
+            'Q5. クリエイティブ・コモンズ（CC）': 'BY＝作者表示、NC＝NonCommercial（非営利）！',
+            'Q6. 不正アクセス禁止法': '他人の鍵（ID/PW）で勝手に入る行為を取り締まる法律は？'
+        },
+        analogyByTitle: {
+            'Q1. 著作権の保護期間（2025年追試験型）': { story: '昔の偉人のクラシック曲はもうみんなのもの（パブリックドメイン）で自由に弾けるタコ！', trap: '著作権が切れた後の曲もずっと有料だと誤解しやすいよ！' },
+            'Q2. 個人情報の利用目的（2025プレ模試型）': { story: '「景品送るから住所教えて！」でもらったのに、別のお店のチラシ送ったら約束違反タコ！', trap: '「いい情報なら送ってもOK」と思うのは目的外利用NG！' },
+            'Q3. 適法な「引用」の要件': { story: '自分のたこ焼き（主）に紅しょうが（従）を少し乗せて「どこの店産か」書く感じタコ！', trap: 'ネットの文章を少し言い換えて出典を消すのもNGだよ！' },
+            'Q4. 産業財産権の比較': { story: 'お店の看板は何十年でも使い続けたいから、商標権だけ更新でずっと守れるんだ！', trap: '特許権（20年）と更新制の混同に要注意！' },
+            'Q5. クリエイティブ・コモンズ（CC）': { story: '素材の「お約束ステッカー」だよ。NCは「お金もうけ禁止」、NDは「改造禁止」タコ！', trap: 'NCとND（改変禁止）を取り違えるのがテスト最頻出ワナ！' },
+            'Q6. 不正アクセス禁止法': { story: '他人の合鍵をこっそり借りて勝手に家に忍び込むのを取り締まるデジタル版の法律タコ！', trap: 'パスワードを他人に教える・助長する行為も禁止対象だよ！' }
+        },
+        weapons: [
+            { title: '著作権＆引用4要件', formula: '死後70年 ／ 主従・区分・出典・無改変', tip: '無方式主義（届出不要）で創作と同時に発生！' },
+            { title: '産業財産権4種', formula: '特許20・実用10・意匠25・商標更新', tip: '無審査なのは実用新案だけ、更新できるのは商標だけ！' },
+            { title: 'CCライセンス4記号', formula: 'BY表示 / NC非営利 / ND改変不可 / SA継承', tip: 'NDがなければ加工OK、NCがなければ商用OK。' }
+        ],
+        okawariGen() {
+            const pick = Math.floor(Math.random() * 2);
+            if (pick === 0) {
+                const sc = [
+                    { code: 'CC BY-NC', act: '自分のサイトでグッズを営利販売する', ok: false, exp: 'NC（非営利）が付いているため営利販売はNG！' },
+                    { code: 'CC BY-ND', act: '写真の明るさを加工してSNSに公開する', ok: false, exp: 'ND（改変禁止）があるため加工公開はNG！' },
+                    { code: 'CC BY-NC-SA', act: '非営利の文化祭で作者表示して加工公開（同条件継承）', ok: true, exp: 'NDがないため加工OK、非営利・表示・継承を守れば適法！' },
+                    { code: 'CC BY', act: '作者名を表示して商品パッケージに利用する', ok: true, exp: 'NCがないので営利OK！BYの表示だけ守れば適法！' }
+                ];
+                const it = sc[Math.floor(Math.random() * sc.length)];
+                const opts = ['適法（OK）', '違反（NG）', '特許出願が必要', '登録後のみOK'].sort(() => Math.random() - 0.5);
+                const ans = it.ok ? '適法（OK）' : '違反（NG）';
+                return { qHtml: `ライセンス <code>${it.code}</code> の素材を「<strong>${it.act}</strong>」と使うのは？`, opts, ansIdx: opts.indexOf(ans), exp: it.exp };
+            }
+            const ips = [
+                { k: '特許権', period: '出願から20年', exam: 'あり', target: '高度な発明' },
+                { k: '実用新案権', period: '出願から10年', exam: 'なし', target: '物品の考案' },
+                { k: '意匠権', period: '出願から25年', exam: 'あり', target: 'デザイン' },
+                { k: '商標権', period: '10年（更新可）', exam: 'あり', target: 'ロゴ・名称' }
+            ];
+            const ansObj = ips[Math.floor(Math.random() * ips.length)];
+            const opts = ips.map(x => x.k).sort(() => Math.random() - 0.5);
+            return { qHtml: `保護対象が「<strong>${ansObj.target}</strong>」・存続期間「<strong>${ansObj.period}</strong>」・審査「<strong>${ansObj.exam}</strong>」の産業財産権は？`, opts, ansIdx: opts.indexOf(ansObj.k), exp: `<strong>${ansObj.k}</strong> の特徴だよ！` };
+        }
+    });
+}
