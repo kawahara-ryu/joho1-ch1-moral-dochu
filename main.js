@@ -195,7 +195,24 @@ const quizDataRaw = [
     {
         title: 'Q1. 著作権の保護期間（2025年追試験型）',
         text: '図のように、1750年に亡くなった作曲家の曲を自分で演奏し投稿する判断として正しいものはどれか。',
-        svg: '<svg viewBox="0 0 400 76" width="100%" style="max-width:400px;"><line x1="28" y1="42" x2="372" y2="42" stroke="#94A3B8" stroke-width="2"/><rect x="34" y="28" width="144" height="28" rx="4" fill="#1E3A8A" stroke="#38BDF8"/><text x="106" y="46" fill="#BAE6FD" font-size="9.5" text-anchor="middle">保護期間（死後70年）</text><rect x="180" y="28" width="186" height="28" rx="4" fill="#064E3B" stroke="#34D399"/><text x="273" y="46" fill="#A7F3D0" font-size="9.5" text-anchor="middle">満了後（現在）</text><circle cx="34" cy="42" r="5" fill="#FACC15"/><text x="34" y="18" fill="#FEF08A" font-size="9" text-anchor="middle">1750年没</text><circle cx="179" cy="42" r="5" fill="#FACC15"/><text x="179" y="18" fill="#FEF08A" font-size="9" text-anchor="middle">1820年頃</text><text x="200" y="70" fill="#CBD5E1" font-size="9.5" text-anchor="middle">保護期間が満了した曲の自演投稿をどう判断する？</text></svg>',
+        guideHint: "1750年没＋70年＝1820年頃に満了済み！今の投稿は誰の著作権も侵害しないよ。",
+        conceptCard: {"img": "./card_ip_4rights.jpg", "title": "🐧 1コマ図解：出願で並ぶ産業財産権 vs 自動発生の著作権", "caption": "著作権はコタツで描いた瞬間に自動発生（無方式主義）、死後70年経つとみんなの財産になるよ！"},
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図1：著作権の保護期間年表（原則＝著作者の死後70年）</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 112" role="img" aria-label="1750年没の作曲家の著作権保護期間年表">
+                <rect x="0" y="0" width="560" height="112" rx="6" fill="#0B152B"/>
+                <line x1="36" y1="58" x2="524" y2="58" stroke="#94A3B8" stroke-width="2.5"/>
+                <rect x="44" y="38" width="210" height="40" rx="6" fill="#1E3A8A" stroke="#38BDF8" stroke-width="2"/>
+                <text x="149" y="62" fill="#BAE6FD" font-size="12" font-weight="bold" text-anchor="middle">保護期間（死後70年）</text>
+                <rect x="258" y="38" width="258" height="40" rx="6" fill="#064E3B" stroke="#34D399" stroke-width="2" data-focus="1"/>
+                <text x="387" y="62" fill="#A7F3D0" font-size="12" font-weight="bold" text-anchor="middle">満了後 → 現在（パブリックドメイン）</text>
+                <circle cx="44" cy="58" r="6" fill="#FACC15"/><text x="44" y="25" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">1750年没</text>
+                <circle cx="256" cy="58" r="6" fill="#FACC15"/><text x="256" y="25" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">1820年頃</text>
+                <text x="280" y="99" fill="#CBD5E1" font-size="10.5" text-anchor="middle">保護期間が切れた名曲の「自分の演奏」を投稿するのはOK？</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['作曲者の著作権は侵害しない', '常に懲役刑の対象になるよ', '作曲家の子孫へ毎日送金必須', '演奏動画は全て法律違反だ'],
         ans: 0, exp: '日本の著作権は原則「著作者の死後70年」で消滅します。1750年没の曲の作曲者の著作権は満了しています。',
         elimReasons: { '常に懲役刑の対象になるよ': '保護期間が満了した曲の自演は侵害にあたりません。', '作曲家の子孫へ毎日送金必須': '満了後はパブリックドメインであり送金不要です。', '演奏動画は全て法律違反だ': '権利満了作品や許諾済みの演奏動画は適法です。' }
@@ -203,7 +220,17 @@ const quizDataRaw = [
     {
         title: 'Q2. 個人情報の利用目的（2025プレ模試型）',
         text: '図のように「景品郵送のみ」と明示して集めた住所データを適切に扱う方法はどれか。',
-        svg: '<svg viewBox="0 0 400 78" width="100%" style="max-width:400px;"><rect x="16" y="16" width="110" height="44" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/><text x="71" y="35" fill="#BAE6FD" font-size="9.5" font-weight="bold" text-anchor="middle">収集時の約束</text><text x="71" y="51" fill="#FEF08A" font-size="9" text-anchor="middle">景品郵送のみ</text><line x1="126" y1="38" x2="178" y2="38" stroke="#FACC15" stroke-width="2"/><rect x="178" y="16" width="100" height="44" rx="7" fill="#312E81" stroke="#A78BFA" stroke-width="2"/><text x="228" y="35" fill="#EDE9FE" font-size="9.5" text-anchor="middle">住所データ</text><text x="228" y="51" fill="#C4B5FD" font-size="9" text-anchor="middle">個人情報</text><line x1="278" y1="38" x2="314" y2="38" stroke="#FACC15" stroke-width="2"/><rect x="314" y="16" width="70" height="44" rx="7" fill="#1E293B" stroke="#FACC15" stroke-width="2"/><text x="349" y="42" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">利用先？</text></svg>',
+        guideHint: "「集めるときに約束した目的（景品郵送のみ）」からハミ出ない選択肢を選ぼう！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表2：個人情報の利用範囲チェック表（目的外利用の原則禁止）</div>
+        <table class="mock-tbl">
+            <thead><tr><th>項目</th><th>収集時に明示した内容</th><th>判定基準</th></tr></thead>
+            <tbody>
+                <tr><td>利用目的</td><td><strong>景品郵送のみ</strong></td><td>この範囲内だけ原則OK</td></tr>
+                <tr><td>別目的・第三者提供</td><td>他社広告／SNS公開／交換</td><td class="q-blank" data-reveal="本人同意なくNG" data-focus="1">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['別企業の広告を勝手に送る', '当選者への景品郵送のみ利用', '名簿をSNS上で全体に公開', '友人の名簿と自由に交換する'],
         ans: 1, exp: '個人情報保護法では、収集時に明示した利用目的の範囲外での利用（目的外利用）を原則禁止しています。',
         elimReasons: { '別企業の広告を勝手に送る': '本人同意のない第三者提供・目的外利用はNGです。', '名簿をSNS上で全体に公開': '重大な個人情報漏えい事故になります。', '友人の名簿と自由に交換する': '同意なく他者へ渡すことは許されません。' }
@@ -211,7 +238,19 @@ const quizDataRaw = [
     {
         title: 'Q3. 適法な「引用」の要件',
         text: '図のように自分のレポートで他人の文章を引用する際、必ず行うべきことはどれか。',
-        svg: '<svg viewBox="0 0 400 76" width="100%" style="max-width:400px;"><rect x="16" y="14" width="368" height="48" rx="8" fill="#0F172A" stroke="#34D399" stroke-width="2"/><rect x="28" y="24" width="180" height="28" rx="5" fill="#065F46"/><text x="118" y="42" fill="#ECFDF5" font-size="10" font-weight="bold" text-anchor="middle">自分の文章（主）</text><rect x="216" y="24" width="96" height="28" rx="5" fill="#1E3A8A" stroke="#FACC15" stroke-dasharray="4 2"/><text x="264" y="42" fill="#FEF08A" font-size="9.5" text-anchor="middle">「引用文」(従)</text><rect x="318" y="24" width="54" height="28" rx="5" fill="#581C87"/><text x="345" y="42" fill="#F5D0FE" font-size="9" text-anchor="middle">出典？</text></svg>',
+        guideHint: "「明確に区別＋出典明記＋自分の文が主＋改変しない」をすべて満たす肢を選ぼう！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表3：適法な「引用」の4要件チェックリスト</div>
+        <table class="mock-tbl">
+            <thead><tr><th>要件</th><th>守るべきルール</th></tr></thead>
+            <tbody>
+                <tr><td>① 主従関係</td><td>自分の文章が「主」・引用部分が「従」</td></tr>
+                <tr><td>② 明確区分</td><td>カギ括弧などで引用範囲をはっきり区別</td></tr>
+                <tr><td>③ 出典明記</td><td class="q-blank" data-reveal="作者名・作品名・URL等" data-focus="1">［ ？ ］</td></tr>
+                <tr><td>④ 無改変</td><td>元の文章を勝手に書き換えない（同一性保持）</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['出典を消して自分の文に見せる', 'カギ括弧等で区別し出典を明記', '本文より引用を10倍長くする', '元の文章を勝手に面白く改変す'],
         ans: 1, exp: '適法な引用では①自分の文が主・引用が従、②カギ括弧等で明確に区別、③出典を明記、④改変しないことが重要です。',
         elimReasons: { '出典を消して自分の文に見せる': '出典の非表示は盗用・著作権侵害にあたります。', '本文より引用を10倍長くする': '主従関係が逆転して引用と認められません。', '元の文章を勝手に面白く改変す': '同一性保持権を侵害する恐れがあります。' }
@@ -219,7 +258,19 @@ const quizDataRaw = [
     {
         title: 'Q4. 産業財産権の比較',
         text: '図の4つの産業財産権のうち、更新を繰り返して半永久的に権利を維持できるものはどれか。',
-        svg: '<svg viewBox="0 0 400 84" width="100%" style="max-width:400px;"><rect x="14" y="12" width="86" height="58" rx="6" fill="#1E293B" stroke="#FDBA74"/><text x="57" y="34" fill="#FED7AA" font-size="10" font-weight="bold" text-anchor="middle">特許権</text><text x="57" y="54" fill="#CBD5E1" font-size="9" text-anchor="middle">出願20年</text><rect x="109" y="12" width="86" height="58" rx="6" fill="#1E293B" stroke="#38BDF8"/><text x="152" y="34" fill="#BAE6FD" font-size="10" font-weight="bold" text-anchor="middle">実用新案</text><text x="152" y="54" fill="#CBD5E1" font-size="9" text-anchor="middle">出願10年</text><rect x="204" y="12" width="86" height="58" rx="6" fill="#1E293B" stroke="#A78BFA"/><text x="247" y="34" fill="#DDD6FE" font-size="10" font-weight="bold" text-anchor="middle">意匠権</text><text x="247" y="54" fill="#CBD5E1" font-size="9" text-anchor="middle">出願25年</text><rect x="299" y="12" width="86" height="58" rx="6" fill="#1E293B" stroke="#34D399"/><text x="342" y="34" fill="#A7F3D0" font-size="10" font-weight="bold" text-anchor="middle">商標権</text><text x="342" y="54" fill="#CBD5E1" font-size="9" text-anchor="middle">更新？</text></svg>',
+        guideHint: "お店の看板やブランドロゴを守る権利だけ、10年ごとに更新して半永久維持できるよ！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表4：産業財産権4種の対象・期間・更新可否</div>
+        <table class="mock-tbl">
+            <thead><tr><th>権利名</th><th>守る対象</th><th>存続期間</th><th>更新</th></tr></thead>
+            <tbody>
+                <tr><td>特許権</td><td>高度な発明</td><td>出願20年</td><td>不可</td></tr>
+                <tr><td>実用新案権</td><td>物品の考案</td><td>出願10年</td><td>不可</td></tr>
+                <tr><td>意匠権</td><td>形・画面デザイン</td><td>出願25年</td><td>不可</td></tr>
+                <tr><td><strong>商標権</strong></td><td>商品名・ロゴ</td><td>10年</td><td class="q-blank" data-reveal="何回でも更新可" data-focus="1">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['特許権（20年）', '実用新案（10年）', '意匠権（25年）', '商標権（更新可）'],
         ans: 3, exp: '商標権は10年ごとですが更新申請を繰り返すことで半永久的にブランド名やロゴを保護できます。',
         elimReasons: { '特許権（20年）': '原則出願から20年で満了し更新できません。', '実用新案（10年）': '出願から10年で満了し更新できません。', '意匠権（25年）': '出願から最長25年で満了し更新できません。' }
@@ -227,7 +278,19 @@ const quizDataRaw = [
     {
         title: 'Q5. クリエイティブ・コモンズ（CC）',
         text: '図の <code>BY-NC</code> 条件が付いた素材で、必ず守る必要がある組合せはどれか。',
-        svg: '<svg viewBox="0 0 400 72" width="100%" style="max-width:400px;"><rect x="34" y="14" width="146" height="44" rx="10" fill="#1E3A8A" stroke="#FACC15" stroke-width="2"/><text x="107" y="34" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">CC : BY</text><text x="107" y="50" fill="#E0F2FE" font-size="9.5" text-anchor="middle">表示（クレジット）</text><text x="200" y="42" fill="#FACC15" font-size="16" font-weight="bold" text-anchor="middle">＋</text><rect x="220" y="14" width="146" height="44" rx="10" fill="#7C2D12" stroke="#FB923C" stroke-width="2"/><text x="293" y="34" fill="#FFEDD5" font-size="12" font-weight="bold" text-anchor="middle">NC</text><text x="293" y="50" fill="#FED7AA" font-size="9.5" text-anchor="middle">この条件の意味は？</text></svg>',
+        guideHint: "NC ＝ NonCommercial（営利ダメ・非営利のみ）！BY（作者表示）も忘れずに！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表5：CCライセンス 4記号の早見表（BY-NC の確認）</div>
+        <table class="mock-tbl">
+            <thead><tr><th>記号</th><th>英語の由来</th><th>条件の意味</th></tr></thead>
+            <tbody>
+                <tr><td><strong>BY</strong></td><td>Attribution</td><td>著作者名（クレジット）を表示</td></tr>
+                <tr><td><strong>NC</strong></td><td>NonCommercial</td><td class="q-blank" data-reveal="非営利目的のみOK" data-focus="1">［ ？ ］</td></tr>
+                <tr><td>ND</td><td>NoDerivatives</td><td>改変禁止</td></tr>
+                <tr><td>SA</td><td>ShareAlike</td><td>同じ条件で継承</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['商用販売してもよい', '作者表示し非営利利用', '作者名を絶対に消すよ', '改変を完全に禁止する'],
         ans: 1, exp: 'BYは「著作者の表示」、NCは「非営利目的のみ」を表します（改変禁止はND、継承はSA）。',
         elimReasons: { '商用販売してもよい': 'NCが付いているため営利利用は不可です。', '作者名を絶対に消すよ': 'BYが付いているため作者名の表示が必須です。', '改変を完全に禁止する': '改変禁止を表す記号はNDでありNCではありません。' }
@@ -235,7 +298,24 @@ const quizDataRaw = [
     {
         title: 'Q6. 不正アクセス禁止法',
         text: '図のように他人のIDとパスワードを勝手に使ってログインする行為は何という法で禁止されるか。',
-        svg: '<svg viewBox="0 0 400 76" width="100%" style="max-width:400px;"><rect x="16" y="18" width="90" height="40" rx="7" fill="#7F1D1D" stroke="#FB7185" stroke-width="2"/><text x="61" y="42" fill="#FFE4E6" font-size="10" font-weight="bold" text-anchor="middle">第三者(無断)</text><line x1="106" y1="38" x2="174" y2="38" stroke="#FB7185" stroke-width="2.5"/><rect x="174" y="18" width="106" height="40" rx="7" fill="#1E293B" stroke="#FACC15" stroke-width="2"/><text x="227" y="35" fill="#FEF08A" font-size="9" text-anchor="middle">他人の ID / PW</text><text x="227" y="49" fill="#CBD5E1" font-size="9" text-anchor="middle">無断で入力！</text><line x1="280" y1="38" x2="314" y2="38" stroke="#FB7185" stroke-width="2.5"/><rect x="314" y="18" width="70" height="40" rx="7" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/><text x="349" y="42" fill="#7DD3FC" font-size="10" text-anchor="middle">ログイン</text></svg>',
+        guideHint: "他人の識別符号（IDとパスワード）を勝手に使う侵入行為を取り締まる法律を選ぼう！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図6：他人の ID/PW を無断使用してログインする構図</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 100" role="img" aria-label="不正アクセスの構図">
+                <rect x="0" y="0" width="560" height="100" rx="6" fill="#0B152B"/>
+                <rect x="24" y="28" width="124" height="44" rx="8" fill="#7F1D1D" stroke="#FB7185" stroke-width="2"/>
+                <text x="86" y="54" fill="#FFE4E6" font-size="12" font-weight="bold" text-anchor="middle">第三者（無断）</text>
+                <line x1="148" y1="50" x2="210" y2="50" stroke="#FB7185" stroke-width="2.5"/>
+                <rect x="210" y="22" width="146" height="56" rx="8" fill="#1E293B" stroke="#FACC15" stroke-width="2" data-focus="1"/>
+                <text x="283" y="46" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">他人の ID / PW</text>
+                <text x="283" y="65" fill="#CBD5E1" font-size="10.5" text-anchor="middle">なりすまし入力！</text>
+                <line x1="356" y1="50" x2="412" y2="50" stroke="#FB7185" stroke-width="2.5"/>
+                <rect x="412" y="28" width="124" height="44" rx="8" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                <text x="474" y="54" fill="#7DD3FC" font-size="12" font-weight="bold" text-anchor="middle">Webサービス</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['不正アクセス禁止法', '著作権法（無方式）', '食品衛生管理基本法', '道路交通法の速度則'],
         ans: 0, exp: '他人の識別符号（ID/PW）を無断入力して侵入する行為や、それを助長する提供行為は不正アクセス禁止法で罰せられます。',
         elimReasons: { '著作権法（無方式）': '著作物を守る法律でありログイン侵入罪とは別です。', '食品衛生管理基本法': 'ネットワーク侵入を扱う法律ではありません。', '道路交通法の速度則': '情報セキュリティとは無関係な法律です。' }
